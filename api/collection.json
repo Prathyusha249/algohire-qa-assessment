@@ -1,0 +1,245 @@
+{
+  "info": {
+    "_postman_id": "algohire-restful-booker-collection",
+    "name": "Restful-Booker End-to-End API Test Suite",
+    "description": "End-to-end CRUD and negative API test collection for Restful-Booker executed by Tummala Prathyusha.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01_Create_Auth_Token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+              "const jsonData = pm.response.json();",
+              "pm.test('Auth token is generated', function () { pm.expect(jsonData.token).to.be.a('string').and.not.be.empty; });",
+              "pm.environment.set('auth_token', jsonData.token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"password123\"\n}"
+        },
+        "url": {
+          "raw": "https://restful-booker.herokuapp.com/auth",
+          "protocol": "https",
+          "host": ["restful-booker", "herokuapp", "com"],
+          "path": ["auth"]
+        }
+      }
+    },
+    {
+      "name": "02_Create_Booking",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+              "const jsonData = pm.response.json();",
+              "pm.test('Booking ID returned', function () { pm.expect(jsonData.bookingid).to.be.a('number'); });",
+              "pm.test('Firstname matches payload', function () { pm.expect(jsonData.booking.firstname).to.eql('Prathyusha'); });",
+              "pm.environment.set('booking_id', jsonData.bookingid);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstname\": \"Prathyusha\",\n  \"lastname\": \"Tummala\",\n  \"totalprice\": 4500,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2026-03-10\",\n    \"checkout\": \"2026-03-14\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}"
+        },
+        "url": {
+          "raw": "https://restful-booker.herokuapp.com/booking",
+          "protocol": "https",
+          "host": ["restful-booker", "herokuapp", "com"],
+          "path": ["booking"]
+        }
+      }
+    },
+    {
+      "name": "03_Get_Booking_By_ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+              "const jsonData = pm.response.json();",
+              "pm.test('Retrieved booking matches created user', function () { pm.expect(jsonData.lastname).to.eql('Tummala'); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "https://restful-booker.herokuapp.com/booking/{{booking_id}}",
+          "protocol": "https",
+          "host": ["restful-booker", "herokuapp", "com"],
+          "path": ["booking", "{{booking_id}}"]
+        }
+      }
+    },
+    {
+      "name": "04_Full_Update_Booking_PUT",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+              "const jsonData = pm.response.json();",
+              "pm.test('Total price updated to 5200', function () { pm.expect(jsonData.totalprice).to.eql(5200); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Cookie", "value": "token={{auth_token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstname\": \"Prathyusha\",\n  \"lastname\": \"Tummala\",\n  \"totalprice\": 5200,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2026-03-11\",\n    \"checkout\": \"2026-03-15\"\n  },\n  \"additionalneeds\": \"Breakfast and Airport Pickup\"\n}"
+        },
+        "url": {
+          "raw": "https://restful-booker.herokuapp.com/booking/{{booking_id}}",
+          "protocol": "https",
+          "host": ["restful-booker", "herokuapp", "com"],
+          "path": ["booking", "{{booking_id}}"]
+        }
+      }
+    },
+    {
+      "name": "05_Partial_Update_Booking_PATCH",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+              "const jsonData = pm.response.json();",
+              "pm.test('Partial update applied', function () { pm.expect(jsonData.totalprice).to.eql(5500); pm.expect(jsonData.additionalneeds).to.eql('Late Checkout'); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Cookie", "value": "token={{auth_token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"totalprice\": 5500,\n  \"additionalneeds\": \"Late Checkout\"\n}"
+        },
+        "url": {
+          "raw": "https://restful-booker.herokuapp.com/booking/{{booking_id}}",
+          "protocol": "https",
+          "host": ["restful-booker", "herokuapp", "com"],
+          "path": ["booking", "{{booking_id}}"]
+        }
+      }
+    },
+    {
+      "name": "06_Negative_Update_Without_Auth",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Unauthorized update rejected with 403 Forbidden', function () { pm.response.to.have.status(403); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstname\": \"Unauthorized\",\n  \"lastname\": \"User\",\n  \"totalprice\": 100,\n  \"depositpaid\": false,\n  \"bookingdates\": { \"checkin\": \"2026-03-10\", \"checkout\": \"2026-03-11\" }\n}"
+        },
+        "url": {
+          "raw": "https://restful-booker.herokuapp.com/booking/{{booking_id}}",
+          "protocol": "https",
+          "host": ["restful-booker", "herokuapp", "com"],
+          "path": ["booking", "{{booking_id}}"]
+        }
+      }
+    },
+    {
+      "name": "07_Delete_Booking",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Delete returns 201 Created per API spec', function () { pm.response.to.have.status(201); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Cookie", "value": "token={{auth_token}}" }],
+        "url": {
+          "raw": "https://restful-booker.herokuapp.com/booking/{{booking_id}}",
+          "protocol": "https",
+          "host": ["restful-booker", "herokuapp", "com"],
+          "path": ["booking", "{{booking_id}}"]
+        }
+      }
+    },
+    {
+      "name": "08_Verify_Deleted_Booking_404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Deleted booking returns 404 Not Found', function () { pm.response.to.have.status(404); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "https://restful-booker.herokuapp.com/booking/{{booking_id}}",
+          "protocol": "https",
+          "host": ["restful-booker", "herokuapp", "com"],
+          "path": ["booking", "{{booking_id}}"]
+        }
+      }
+    }
+  ]
+}
